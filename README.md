@@ -53,6 +53,64 @@ dependencies {
 
 The plugin and processor are both necessary: the plugin provides the processing system, while the processor provides the library-specific generator.
 
+#### Who generates and includes the code?
+
+Usually, the **processor dependency generates the actual code**. The KSP plugin provides the machinery that discovers and runs the processor and connects its output to Kotlin compilation.
+
+```text
+KSP Gradle plugin
+-> creates and schedules symbol-processing tasks
+-> loads processor dependencies
+-> connects generated output to compilation
+
+Processor dependency (for example, hilt-compiler)
+-> recognizes library-specific annotations
+-> decides what code must be generated
+-> writes generated files through KSP
+```
+
+For example:
+
+```kotlin
+plugins {
+    alias(libs.plugins.ksp)
+}
+
+dependencies {
+    ksp(libs.hilt.compiler)
+}
+```
+
+Here, KSP operates the code-generation system, while `hilt-compiler` contains the Hilt-specific generation logic.
+
+It is reasonable to say that the KSP plugin helps include generated code in the build, but this is not the general definition of a plugin. A broader and more accurate definition is:
+
+> A plugin adds or changes Gradle's build behavior.
+
+Different plugins add different kinds of build behavior:
+
+```text
+Android application plugin
+-> compiles, packages, and signs the application
+
+Kotlin Android plugin
+-> compiles Kotlin source code for Android
+
+KSP plugin
+-> runs symbol processors and connects generated code to compilation
+
+Hilt plugin
+-> integrates generated Hilt base classes using bytecode transformation
+
+Google Services plugin
+-> reads google-services.json and generates Android resources
+
+Kotlin serialization plugin
+-> adds serialization support to Kotlin compilation
+```
+
+Therefore, including generated code is one possible responsibility of a plugin, not the purpose of every plugin.
+
 Generated KSP output normally appears under:
 
 ```text
